@@ -34,7 +34,7 @@ Submit only the updated index. The review workflow rejects changes to any other 
 
 ## What automated review covers
 
-The workflow checks out only the trusted base revision. It fetches the proposed merge as Git objects, checks both parents and accepts only an ordinary `index.yaml` blob. It runs the base validator and dependency lockfile with install scripts disabled. It does not check out contributor content, run publisher hooks or invoke Docker.
+First confirm the entire diff changes only index.yaml. GitHub reads the pull_request workflow definition from the proposed merge. The workflow checks out only the trusted base revision. It fetches the proposed merge as Git objects, checks both parents and accepts only an ordinary `index.yaml` blob. It runs the base validator and dependency lockfile with install scripts disabled. It does not check out contributor content, run publisher hooks or invoke Docker.
 
 The validator checks the catalog, append-only history, and immutable public source files for new releases. It checks each application and profile against local schema snapshots, verifies the manifest digest, and checks Compose service references and common credential bindings. It never accepts a schema URL from a submission. There is no remote fetch for an unchanged or newly withdrawn historical release.
 
