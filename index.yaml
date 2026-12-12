@@ -1,0 +1,3 @@
+apiVersion: anchor.dev/v1
+kind: Catalog
+applications: []

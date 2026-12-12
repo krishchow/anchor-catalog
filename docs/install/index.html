@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Deploy with Anchor</title>
+  <style>
+    body {
+      background: #f4f6fb;
+      color: #152237;
+      font: 16px/1.6 system-ui;
+      margin: 0;
+    }
+    main {
+      max-width: 34rem;
+      margin: 12vh auto;
+      padding: 2rem;
+    }
+    h1 {
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: white;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+    a {
+      color: #1644b7;
+    }
+    #open {
+      display: inline-block;
+      background: #163eaa;
+      color: white;
+      text-decoration: none;
+      padding: 0.7rem 1.1rem;
+      border-radius: 0.5rem;
+    }
+    #open[hidden] {
+      display: none;
+    }
+  </style>
+  <main>
+    <h1>Deploy with Anchor</h1>
+    <p id="notice">This link is incomplete. Ask the publisher for a pinned installation link.</p>
+    <pre id="source" hidden></pre>
+    <a id="open" hidden>Review in Anchor</a>
+    <p>
+      Install the Anchor desktop app before opening this link. The machine where you run the stack
+      needs Docker.
+    </p>
+  </main>
+  <script>
+    // Fragments stay local. Opening the desktop application always takes a click.
+    const details = document.getElementById('source')
+    const action = document.getElementById('open')
+    const notice = document.getElementById('notice')
+    const invalid = notice.textContent
+
+    // Keep this standalone page in sync with src/shared/installLink.ts.
+    function relative(path) {
+      return (
+        path.length <= 256 &&
+        path
+          .split('/')
+          .every(
+            (part) =>
+              /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(part) &&
+              !part.endsWith('.') &&
+              !part.includes('..') &&
+              !part.endsWith('.lock') &&
+              !/^(?:aux|con|prn|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part)
+          )
+      )
+    }
+
+    function render() {
+      action.hidden = details.hidden = true
+      action.removeAttribute('href')
+      details.textContent = ''
+      notice.textContent = invalid
+      const params = new URLSearchParams(location.hash.slice(1))
+      for (const key of params.keys()) {
+        if (!['repo', 'ref', 'profile', 'subdir'].includes(key) || params.getAll(key).length !== 1)
+          return
+      }
+      const repo = params.get('repo') || ''
+      const ref = params.get('ref') || ''
+      const path = repo.match(/^https:\/\/(?:github|gitlab)\.com\/([^/]+\/[^/]+)$/)
+      if (!path || !relative(path[1]) || repo.endsWith('.git') || !/^[a-f0-9]{40}$/.test(ref))
+        return
+      if (params.has('profile') && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(params.get('profile'))) return
+      if (params.has('subdir') && !relative(params.get('subdir'))) return
+
+      details.textContent = [repo, ref, params.get('subdir'), params.get('profile')]
+        .filter(Boolean)
+        .join('\n')
+      details.hidden = false
+      notice.textContent =
+        'Check the repository and revision. Anchor will ask you to review access and choose where to deploy.'
+      action.href = 'anchor://install?' + params
+      action.hidden = false
+    }
+    window.addEventListener('hashchange', render)
+    render()
+  </script>
+</html>

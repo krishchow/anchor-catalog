@@ -1,0 +1,8 @@
+apiVersion: anchor.dev/v1
+kind: Application
+id: example-image
+name: Example image application
+version: 1.0.0
+compose: compose.yaml
+defaultProfile: default
+profiles: [default]

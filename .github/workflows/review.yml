@@ -1,0 +1,30 @@
+name: Review curated release
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  review-index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+      NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Load the trusted base and fetch the proposed merge as Git objects only
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$HEAD_COMMIT" =~ ^[0-9a-f]{40}$ && "$NUMBER" =~ ^[0-9]+$ ]]
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE"
+          git checkout --detach "$BASE"
+          git fetch --no-tags --no-recurse-submodules --depth=2 origin "refs/pull/$NUMBER/merge:refs/anchor/proposed"
+      - name: Check the trusted validator and review only the proposed catalog blob
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          node validate.mjs

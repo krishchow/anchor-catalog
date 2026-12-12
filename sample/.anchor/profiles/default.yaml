@@ -1,0 +1,29 @@
+apiVersion: anchor.dev/v1
+kind: Profile
+id: default
+name: Default
+compose: compose.yaml
+inputs:
+  port:
+    type: port
+    label: Web port
+    default: 8080
+  accessKey:
+    type: secret
+    label: Access key
+    required: true
+  sharedToken:
+    type: secret
+    generate: true
+services:
+  web:
+    environment:
+      MODE: { value: configured }
+      ACCESS_KEY: { input: accessKey }
+      SHARED_TOKEN: { input: sharedToken }
+    ports:
+      - target: 80
+        published: { input: port }
+  worker:
+    environment:
+      SHARED_TOKEN: { input: sharedToken }
