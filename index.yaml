@@ -1,3 +1,15 @@
 apiVersion: anchor.dev/v1
 kind: Catalog
-applications: []
+applications:
+  - id: "@krishchow/example-image"
+    name: Example image application
+    description: Test profile for checking catalog installation. Only use a disposable access key.
+    repository: https://github.com/krishchow/anchor-catalog
+    license: NOASSERTION
+    categories: [Testing]
+    releases:
+      - version: 1.0.0
+        commit: 48798b9886c4552953e7e6592624aed43257b850
+        manifestDigest: f7d55acb8e09eaeb3ffa707ea4e70b6b0d71c88369a7b946114352a8fdf01d6d
+        path: sample
+        defaultProfile: default
