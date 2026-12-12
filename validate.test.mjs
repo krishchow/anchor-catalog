@@ -117,7 +117,8 @@ test('trust only exact merge parents, ordinary file mode and a single changed pa
 })
 test('workflow executes only trusted base code', async () => {
   const workflow = await readFile(new URL('.github/workflows/review.yml', import.meta.url), 'utf8')
-  assert.match(workflow, /pull_request_target:/)
+  assert.match(workflow, /^  pull_request:/m)
+  assert.doesNotMatch(workflow, /pull_request_target:/)
   assert.match(workflow, /permissions:\s*contents: read/)
   assert.match(workflow, /git checkout --detach "\$BASE"/)
   assert.doesNotMatch(workflow, /checkout .*\$HEAD|pull_request\.head\.ref|secrets\.|npm install/)
