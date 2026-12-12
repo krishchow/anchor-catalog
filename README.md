@@ -1,14 +1,21 @@
 # Anchor curated catalog
 
-This template is a standalone **public GitHub repository**. Its empty `index.yaml` is immediately readable by Anchor. Put the contents at the root of a new repository, including `.github`, excluding `node_modules`. No account server, container registry or private credentials are needed to host the catalog.
+Use Anchor Desktop to review Docker Compose applications, supply private settings and deploy locally or over SSH. Docker is required on the deployment machine.
 
-## Set up review
+## Browse the catalog
 
-1. In a trusted copy, install Node.js 22 or later. Run `npm ci --ignore-scripts` and `npm test`. The tests use synthetic application files and do not contact publishers.
-2. Set a default branch, designate maintainers and document how publishers prove namespace ownership. Require pull requests, independent review and dismissal of stale approvals. Protect the workflow, lockfile, schemas and validator from publisher changes.
-3. Enable GitHub Actions on GitHub-hosted runners. Keep the workflow read-only and secret-free. Verify a trial submission on the new repository before accepting real packages.
-4. Reviewers must check the workflow run for the current head and base. A stale merge or missing merge ref requires a branch update. The workflow runs on the trusted base with `pull_request_target`. A green check on an earlier revision is insufficient.
-5. Share a trusted checkout or authenticated copy of `index.yaml` with users. In Anchor, open **Discover applications → Catalog → Load index**. Reload a newer copy to see new releases and withdrawals. The desktop cache supports offline search.
+1. Open **Discover applications → Catalog** in Anchor.
+2. Enter `https://github.com/krishchow/anchor-catalog` and choose **Review catalog**.
+3. Review [the index](index.yaml) and confirm its digest against a trusted copy. Choose **Trust and load catalog** to save the reviewed revision.
+4. Use **Review refreshed index** to check for additions and withdrawals. Each refresh requires confirmation.
+
+## Try the installation page
+
+[![Deploy with Anchor](https://krishchow.github.io/anchor-catalog/install/badge.svg)](https://krishchow.github.io/anchor-catalog/install/#repo=https%3A%2F%2Fgithub.com%2Fkrishchow%2Fanchor-catalog&ref=48798b9886c4552953e7e6592624aed43257b850&profile=default&subdir=sample)
+
+This direct Git link opens a pinned [test application](sample/) for review. It runs nginx on a loopback port and an Alpine worker with a named data volume. Use a disposable access key. Neither service authenticates users with that value. Removing the stack can leave the volume behind. Direct Git links bypass catalog availability checks, so check the index for withdrawals before deploying.
+
+Publishers can use `https://krishchow.github.io/anchor-catalog/install/` in **Generate README badge** after reviewing a pinned application in Anchor.
 
 ## Submit a release
 
