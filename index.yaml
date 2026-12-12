@@ -13,3 +13,4 @@ applications:
         manifestDigest: f7d55acb8e09eaeb3ffa707ea4e70b6b0d71c88369a7b946114352a8fdf01d6d
         path: sample
         defaultProfile: default
+        withdrawn: true
