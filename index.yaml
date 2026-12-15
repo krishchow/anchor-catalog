@@ -16,11 +16,16 @@ applications:
         withdrawn: true
   - id: "@krishchow/supabase"
     name: Supabase
-    description: Community Supabase with Studio, Auth, REST, Realtime, Storage and Edge Functions. Choose bundled Postgres, external Supabase Postgres or a routed gateway after opening. See supabase/README.md for key setup.
+    description: Community Supabase with Studio, Auth, REST, Realtime, Storage and Edge Functions. Choose bundled Postgres, external Supabase Postgres or a routed gateway after opening. Version 0.2.0 generates credentials during setup. Use 0.1.0 with Anchor 1.0.0.
     repository: https://github.com/krishchow/anchor-catalog
     license: Apache-2.0
     categories: [Development, Databases]
     releases:
+      - version: 0.2.0
+        commit: 4e4cc4f218e1e57d72802f6fc332ffb8fb71a0cd
+        manifestDigest: 057a632bfcc880047dc2e0eb08a7fe562ae5c77b14f7899a0cf57bbc129de9d1
+        path: supabase
+        defaultProfile: local
       - version: 0.1.0
         commit: fa21ac7e4891dc02d85bcb464a1a63e3a3a3d0c2
         manifestDigest: 885bbbf7a5cb5a61d123467341a299a14e4a4bc6062fbd3155b52eb65a191b50
