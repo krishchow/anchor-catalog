@@ -1,0 +1,211 @@
+apiVersion: anchor.dev/v1
+kind: Profile
+id: routed
+name: Routed gateway
+description: Set the HTTPS origin and configure a proxy to api-gw port 8000. Run node keys.mjs once for a fresh cluster.
+compose: compose.yaml
+inputs:
+  origin:
+    type: url
+    label: Gateway origin (HTTP or HTTPS, DNS name or IPv4, no trailing slash)
+    required: true
+  site:
+    type: url
+    label: Auth redirect site
+    required: true
+    default: http://localhost:3000
+  dashboard:
+    type: secret
+    label: Studio password (user supabase)
+    required: true
+  jwt:
+    type: secret
+    label: jwt
+    required: true
+  anon:
+    type: secret
+    label: anon
+    required: true
+  serviceRole:
+    type: secret
+    label: serviceRole
+    required: true
+  realtimeKey:
+    type: secret
+    label: realtimeKey (16 characters)
+    required: true
+  vaultKey:
+    type: secret
+    label: vaultKey (32 characters)
+    required: true
+  secretBase:
+    type: secret
+    label: secretBase
+    required: true
+  password:
+    type: secret
+    label: Postgres password (URL-safe)
+    generate: true
+  metaKey:
+    type: secret
+    label: Metadata encryption key
+    generate: true
+  gateway:
+    type: port
+    label: gateway loopback port
+    default: 8000
+    required: true
+  session:
+    type: port
+    label: session loopback port
+    default: 5432
+    required: true
+  transaction:
+    type: port
+    label: transaction loopback port
+    default: 6543
+    required: true
+services:
+  studio:
+    environment:
+      POSTGRES_PASSWORD:
+        input: password
+      PG_META_CRYPTO_KEY:
+        input: metaKey
+      SUPABASE_PUBLIC_URL:
+        input: origin
+      SUPABASE_ANON_KEY:
+        input: anon
+      SUPABASE_SERVICE_KEY:
+        input: serviceRole
+      AUTH_JWT_SECRET:
+        input: jwt
+  api-gw:
+    environment:
+      ANON_KEY:
+        input: anon
+      SERVICE_ROLE_KEY:
+        input: serviceRole
+      SUPABASE_PUBLIC_URL:
+        input: origin
+      DASHBOARD_PASSWORD:
+        input: dashboard
+    ports:
+      - target: 8000
+        published:
+          input: gateway
+  auth:
+    environment:
+      API_EXTERNAL_URL:
+        input: origin
+      GOTRUE_SITE_URL:
+        input: site
+      GOTRUE_JWT_SECRET:
+        input: jwt
+      GOTRUE_JWT_ISSUER:
+        input: origin
+      POSTGRES_PASSWORD:
+        input: password
+  rest:
+    environment:
+      PGRST_JWT_SECRET:
+        input: jwt
+      PGPASSWORD:
+        input: password
+  realtime:
+    environment:
+      DB_PASSWORD:
+        input: password
+      DB_ENC_KEY:
+        input: realtimeKey
+      API_JWT_SECRET:
+        input: jwt
+      SECRET_KEY_BASE:
+        input: secretBase
+      METRICS_JWT_SECRET:
+        input: jwt
+      ANON_KEY:
+        input: anon
+  storage:
+    environment:
+      ANON_KEY:
+        input: anon
+      SERVICE_KEY:
+        input: serviceRole
+      AUTH_JWT_SECRET:
+        input: jwt
+      STORAGE_PUBLIC_URL:
+        input: origin
+      POSTGRES_PASSWORD:
+        input: password
+  meta:
+    environment:
+      PG_META_DB_PASSWORD:
+        input: password
+      CRYPTO_KEY:
+        input: metaKey
+  functions:
+    environment:
+      JWT_SECRET:
+        input: jwt
+      SUPABASE_PUBLIC_URL:
+        input: origin
+      SUPABASE_ANON_KEY:
+        input: anon
+      SUPABASE_SERVICE_ROLE_KEY:
+        input: serviceRole
+      POSTGRES_PASSWORD:
+        input: password
+  db:
+    environment:
+      PGPASSWORD:
+        input: password
+      POSTGRES_PASSWORD:
+        input: password
+  supavisor:
+    environment:
+      POSTGRES_PASSWORD:
+        input: password
+      SECRET_KEY_BASE:
+        input: secretBase
+      VAULT_ENC_KEY:
+        input: vaultKey
+      API_JWT_SECRET:
+        input: jwt
+      METRICS_JWT_SECRET:
+        input: jwt
+    ports:
+      - target: 5432
+        published:
+          input: session
+      - target: 6543
+        published:
+          input: transaction
+storage:
+  pgdata:
+    required: true
+  pgconfig:
+    required: true
+  objects:
+    required: true
+  snippets:
+    required: true
+backups:
+  recommended: true
+  volumes:
+    - pgdata
+    - pgconfig
+    - objects
+    - snippets
+routing:
+  gateway:
+    service: api-gw
+    port: 8000
+    protocols:
+      - http
+      - https
+entrypoints:
+  - name: Studio and API
+    service: api-gw
+    port: 8000
+    protocol: http

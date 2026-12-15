@@ -1,0 +1,30 @@
+# Supabase for Anchor
+
+Community development package based on [Supabase Docker](https://github.com/supabase/supabase/tree/9231922282e5c8bb7263f03bccbb23acf9e157bf/docker). One Compose file runs Studio, Envoy, Auth, PostgREST, Realtime, Storage, imgproxy, Postgres Meta, Edge Functions, Postgres and Supavisor. Use a fresh project and separate volumes per installation.
+
+## Start here
+
+1. Open the Supabase release from Anchor's catalog, or open this directory's `compose.yaml` directly. In the project profile picker select **Set up** for a profile below. Plain Compose alone lacks the required settings.
+2. For a **new** cluster, review and run `node keys.mjs` from this directory in a private terminal. It prints the six matching setup values. Paste each into its matching field. Set a strong Studio password. Anchor can generate the database password and metadata key. For recoverable installations, supply your own random URL-safe database password and metadata key and keep everything in a password manager. Never commit answers or share the service role key. The signed legacy JWTs expire after five years.
+3. Check the ports, gateway origin and redirect site. Choose **Create local profile** to make further edits, or **Create and deploy**. Allow time for image downloads, builds, database migrations and the first Edge Runtime dependency download.
+4. Open <http://127.0.0.1:8000> and sign in as `supabase` with the Studio password. Client apps use the gateway origin and anon key. Session and transaction poolers listen on loopback ports 5432 and 6543 with user `postgres.anchor` and database `postgres`. Change the published ports if occupied. Keep the gateway origin in sync.
+
+| Profile | Settings |
+| --- | --- |
+| `local` (default) | Bundled database. For a remote machine, forward the gateway with `ssh -N -L 8000:127.0.0.1:8000 mini.local` and keep the default origin. Loopback ports belong to the Docker host. |
+| `external-postgres` | Set a container-reachable DNS name or IPv4 address, port and shared URL-safe role password. The db container only probes readiness. No local server starts. Use a private network. |
+| `routed` | Bundled database with routing metadata. Enter an HTTPS origin such as `https://supabase.example.org` and the actual Auth redirect site. Configure DNS, TLS and a WebSocket-capable proxy in Anchor separately. Forward the whole host to `api-gw` over HTTP on container port 8000. Routing also exposes Studio, so restrict access before publishing. |
+
+The external target must be a dedicated Supabase-initialized cluster with the postgres and _supabase databases, extensions, roles and schemas from the bundled initialization scripts. A plain PostgreSQL server is insufficient. Clients connect directly and may run migrations. Use the same keys and existing pooler settings when reconnecting. Back up the database independently before attaching it. This profile does not migrate data, provision roles, configure TLS or use Anchor's generic single-user database swap.
+
+## Customize and maintain
+
+The profile is a starting point. User registration is disabled. To enable it, configure SMTP and redirect settings on auth and override GOTRUE_DISABLE_SIGNUP in the saved profile. Adjust routing and port overrides per target. For external Postgres plus routing, use the external profile with the HTTPS gateway origin and configure the same proxy manually. Preserve the original credentials when restarting. New answers do not rotate stored database credentials.
+
+Back up Postgres consistently using database tools, along with Storage objects, snippets and keys. Test restores. Named volumes survive ordinary stops. Use a new project or a planned migration to change database targets. Never start two installations on the same data.
+
+## Source and checks
+
+See the [self-hosting guide](https://supabase.com/docs/guides/self-hosting/docker) and [upstream license](LICENSE). The upstream SQL, Envoy templates, Realtime startup script, pooler configuration and main Edge worker are vendored at the revision above. The Envoy entrypoint adds configuration checks. The Compose adaptation uses versioned image tags, local Dockerfiles and named volumes instead of host mounts. The included hello function uses the main worker's JWT verification. To customize functions, edit a separate checkout and rebuild. Images and runtime imports have their own licenses and can change independently.
+
+From the catalog root run `node --test supabase/package.test.mjs`. After deployment check Studio authentication, the REST schema with service credentials, Storage, a Realtime heartbeat, the hello function with a valid bearer JWT and both SQL pooler ports. For external mode verify a test write in the independent database.
