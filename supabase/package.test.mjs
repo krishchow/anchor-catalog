@@ -53,3 +53,20 @@ for (const id of app.profiles) test(id + ' uses the shared private stack', () =>
     }
   }
 })
+
+test('first-run setup generates linked keys only for fresh databases', () => {
+  for (const id of app.profiles) {
+    const def = read('.anchor/profiles/' + id + '.yaml')
+    if (id === 'external-postgres') {
+      assert.equal(def.inputs.jwt.required, true)
+      assert.equal(def.inputs.jwt.generate, undefined)
+      continue
+    }
+    assert.equal(def.inputs.jwt.generate, true)
+    assert.deepEqual(def.inputs.anon.generate, { kind: 'supabase', role: 'anon', signingKey: 'jwt' })
+    assert.deepEqual(def.inputs.serviceRole.generate, { kind: 'supabase', role: 'service_role', signingKey: 'jwt' })
+    assert.equal(def.inputs.vaultKey.generate.bytes, 24)
+    assert.equal(def.inputs.realtimeKey.generate.bytes, 12)
+    if (id === 'routed') assert.equal(def.routing.gateway.originInput, 'origin')
+  }
+})

@@ -2,12 +2,12 @@ apiVersion: anchor.dev/v1
 kind: Profile
 id: routed
 name: Routed gateway
-description: Set the HTTPS origin and configure a proxy to api-gw port 8000. Run node keys.mjs once for a fresh cluster.
+description: Set a Studio password and HTTPS origin. Select proxy setup to route Studio and API traffic to the gateway.
 compose: compose.yaml
 inputs:
   origin:
     type: url
-    label: Gateway origin (HTTP or HTTPS, DNS name or IPv4, no trailing slash)
+    label: HTTPS gateway origin without a port or trailing slash
     required: true
   site:
     type: url
@@ -20,36 +20,59 @@ inputs:
     required: true
   jwt:
     type: secret
-    label: jwt
-    required: true
+    label: JWT signing secret
+    generate: true
+    group: Generated credentials
   anon:
     type: secret
-    label: anon
-    required: true
+    label: Anonymous API key
+    generate:
+      kind: supabase
+      signingKey: jwt
+      role: anon
+    group: Generated credentials
   serviceRole:
     type: secret
-    label: serviceRole
-    required: true
+    label: Service role API key
+    generate:
+      kind: supabase
+      signingKey: jwt
+      role: service_role
+    group: Generated credentials
   realtimeKey:
     type: secret
     label: realtimeKey (16 characters)
-    required: true
+    generate:
+      kind: random
+      bytes: 12
+      encoding: base64url
+    group: Generated credentials
   vaultKey:
     type: secret
     label: vaultKey (32 characters)
-    required: true
+    generate:
+      kind: random
+      bytes: 24
+      encoding: base64url
+    group: Generated credentials
   secretBase:
     type: secret
     label: secretBase
-    required: true
+    generate:
+      kind: random
+      bytes: 64
+      encoding: hex
+    group: Generated credentials
   password:
     type: secret
     label: Postgres password (URL-safe)
     generate: true
+    group: Generated credentials
   metaKey:
     type: secret
     label: Metadata encryption key
     generate: true
+    group: Generated credentials
   gateway:
     type: port
     label: gateway loopback port
@@ -316,8 +339,8 @@ routing:
     service: api-gw
     port: 8000
     protocols:
-      - http
       - https
+    originInput: origin
 entrypoints:
   - name: Studio and API
     service: api-gw

@@ -2,8 +2,8 @@ apiVersion: anchor.dev/v1
 kind: Profile
 id: local
 name: All services in Docker
-description: Loopback only. Match the gateway origin to its port. Run node keys.mjs once for the six
-  matching secret fields.
+description: Set a Studio password. Anchor generates all remaining credentials. Keep the loopback origin and
+  port in sync.
 compose: compose.yaml
 inputs:
   origin:
@@ -22,36 +22,59 @@ inputs:
     required: true
   jwt:
     type: secret
-    label: jwt
-    required: true
+    label: JWT signing secret
+    generate: true
+    group: Generated credentials
   anon:
     type: secret
-    label: anon
-    required: true
+    label: Anonymous API key
+    generate:
+      kind: supabase
+      signingKey: jwt
+      role: anon
+    group: Generated credentials
   serviceRole:
     type: secret
-    label: serviceRole
-    required: true
+    label: Service role API key
+    generate:
+      kind: supabase
+      signingKey: jwt
+      role: service_role
+    group: Generated credentials
   realtimeKey:
     type: secret
     label: realtimeKey (16 characters)
-    required: true
+    generate:
+      kind: random
+      bytes: 12
+      encoding: base64url
+    group: Generated credentials
   vaultKey:
     type: secret
     label: vaultKey (32 characters)
-    required: true
+    generate:
+      kind: random
+      bytes: 24
+      encoding: base64url
+    group: Generated credentials
   secretBase:
     type: secret
     label: secretBase
-    required: true
+    generate:
+      kind: random
+      bytes: 64
+      encoding: hex
+    group: Generated credentials
   password:
     type: secret
     label: Postgres password (URL-safe)
     generate: true
+    group: Generated credentials
   metaKey:
     type: secret
     label: Metadata encryption key
     generate: true
+    group: Generated credentials
   gateway:
     type: port
     label: gateway loopback port
