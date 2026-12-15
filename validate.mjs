@@ -174,11 +174,30 @@ async function inspect(app, release, read) {
     const def = decode(await read(prefix + '.anchor/profiles/' + name + '.yaml'), profile)
     check(name === def.id, 'Profile ID mismatch')
     const file = await compose(def.compose)
-    for (const input of Object.values(def.inputs ?? {}))
+    for (const input of Object.values(def.inputs ?? {})) {
+      if (input.generate) check(input.type === 'secret', 'Only secrets can be generated')
+      if (input.generate?.kind === 'supabase') {
+        const signer = def.inputs[input.generate.signingKey]
+        check(
+          !input.when && signer?.type === 'secret' && signer.generate === true && !signer.when,
+          'Invalid Supabase signing key'
+        )
+      }
       check(
         input.type !== 'secret' || !Object.hasOwn(input, 'default'),
         'Secret defaults are forbidden'
       )
+    }
+    for (const route of Object.values(def.routing ?? {})) {
+      check(Object.hasOwn(file.services, route.service), 'Unknown route service')
+      if (route.originInput) {
+        const origin = def.inputs?.[route.originInput]
+        check(
+          origin?.type === 'url' && !origin.when && route.protocols.includes('https'),
+          'Invalid route origin'
+        )
+      }
+    }
     for (const [service, spec] of Object.entries(def.services ?? {})) {
       check(Object.hasOwn(file.services, service), 'Unknown service')
       for (const [key, binding] of Object.entries(spec.environment ?? {})) {

@@ -124,3 +124,19 @@ test('workflow executes only trusted base code', async () => {
   assert.doesNotMatch(workflow, /checkout .*\$HEAD|pull_request\.head\.ref|secrets\.|npm install/)
   assert.match(workflow, /npm ci --ignore-scripts/)
 })
+
+test('validate references for signed credentials and HTTPS routes', async () => {
+  const definition = profile + `inputs:
+  jwt: {type: secret, generate: true}
+  token: {type: secret, generate: {kind: supabase, role: anon, signingKey: jwt}}
+  origin: {type: url}
+routing:
+  gateway: {service: web, port: 8000, protocols: [https], originInput: origin}
+`
+  const review = (yaml) =>
+    validate(index(), index(app), read({ '.anchor/profiles/default.yaml': yaml }))
+  await review(definition)
+  await assert.rejects(review(definition.replace('signingKey: jwt', 'signingKey: origin')))
+  await assert.rejects(review(definition.replace('originInput: origin', 'originInput: jwt')))
+  await assert.rejects(review(definition.replace('service: web', 'service: missing')))
+})

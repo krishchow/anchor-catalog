@@ -81,7 +81,64 @@
             ]
           },
           "generate": {
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "random"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 12,
+                    "maximum": 256
+                  },
+                  "encoding": {
+                    "type": "string",
+                    "enum": [
+                      "base64url",
+                      "hex"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "bytes",
+                  "encoding"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "supabase"
+                  },
+                  "signingKey": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "anon",
+                      "service_role"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "signingKey",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            ]
           },
           "options": {
             "minItems": 1,
@@ -340,6 +397,10 @@
                 "https"
               ]
             }
+          },
+          "originInput": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
           }
         },
         "required": [
