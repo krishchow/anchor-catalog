@@ -2,7 +2,8 @@ apiVersion: anchor.dev/v1
 kind: Profile
 id: external-postgres
 name: External Supabase Postgres
-description: Requires an initialized Supabase cluster and matching credentials. Reuse the existing keys for this cluster.
+description: Requires an initialized Supabase cluster and matching credentials. Reuse the existing keys for
+  this cluster.
 compose: compose.yaml
 inputs:
   origin:
@@ -75,6 +76,86 @@ inputs:
     label: transaction loopback port
     default: 6543
     required: true
+  closed:
+    label: Disable new registrations
+    type: boolean
+    default: true
+    required: true
+    description: Set false to accept sign-ups. Configure SMTP or enable automatic confirmation for local tests.
+  confirm:
+    label: Automatically confirm email (local tests only)
+    type: boolean
+    default: false
+    when:
+      input: closed
+      equals: false
+    description: Skips email ownership verification. Leave false for shared apps.
+  redirects:
+    label: Additional allowed redirect URLs (comma-separated)
+    type: string
+  mail:
+    label: Configure outgoing email
+    type: boolean
+    default: false
+    description: Required for confirmation links, invites and password recovery.
+  smtpHost:
+    label: SMTP server
+    type: string
+    when:
+      input: mail
+      equals: true
+    required: true
+  smtpPort:
+    label: SMTP port
+    type: port
+    when:
+      input: mail
+      equals: true
+    default: 587
+    required: true
+  smtpUser:
+    label: SMTP username
+    type: string
+    when:
+      input: mail
+      equals: true
+  smtpPass:
+    label: SMTP password
+    type: secret
+    when:
+      input: mail
+      equals: true
+  sender:
+    label: Sender email address
+    type: string
+    when:
+      input: mail
+      equals: true
+    required: true
+  senderName:
+    label: Sender name
+    type: string
+    when:
+      input: mail
+      equals: true
+    default: Supabase
+  rows:
+    label: Maximum rows per API response
+    type: integer
+    default: 1000
+    min: 1
+    required: true
+  bytes:
+    label: Maximum upload size in bytes
+    type: integer
+    default: 52428800
+    min: 1
+    required: true
+    description: Defaults to 50 MiB. Check proxy and bucket limits too.
+  project:
+    label: Studio project name
+    type: string
+    default: Supabase
 services:
   studio:
     environment:
@@ -94,6 +175,10 @@ services:
         input: host
       POSTGRES_PORT:
         input: port
+      PGRST_DB_MAX_ROWS:
+        input: rows
+      DEFAULT_PROJECT_NAME:
+        input: project
   api-gw:
     environment:
       ANON_KEY:
@@ -124,6 +209,32 @@ services:
         input: host
       POSTGRES_PORT:
         input: port
+      GOTRUE_DISABLE_SIGNUP:
+        input: closed
+      GOTRUE_MAILER_AUTOCONFIRM:
+        input: confirm
+      GOTRUE_URI_ALLOW_LIST:
+        input: redirects
+      GOTRUE_SMTP_HOST:
+        input: smtpHost
+      GOTRUE_SMTP_PORT:
+        input: smtpPort
+      GOTRUE_SMTP_USER:
+        input: smtpUser
+      GOTRUE_SMTP_PASS:
+        input: smtpPass
+      GOTRUE_SMTP_ADMIN_EMAIL:
+        input: sender
+      GOTRUE_SMTP_SENDER_NAME:
+        input: senderName
+      GOTRUE_MAILER_URLPATHS_INVITE:
+        value: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION:
+        value: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY:
+        value: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE:
+        value: /auth/v1/verify
   rest:
     environment:
       PGRST_JWT_SECRET:
@@ -134,6 +245,8 @@ services:
         input: host
       PGPORT:
         input: port
+      PGRST_DB_MAX_ROWS:
+        input: rows
   realtime:
     environment:
       DB_PASSWORD:
@@ -168,6 +281,8 @@ services:
         input: host
       POSTGRES_PORT:
         input: port
+      FILE_SIZE_LIMIT:
+        input: bytes
   meta:
     environment:
       PG_META_DB_PASSWORD:

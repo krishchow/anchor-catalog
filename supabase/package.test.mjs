@@ -31,6 +31,14 @@ for (const id of app.profiles) test(id + ' uses the shared private stack', () =>
       if (ref.input) assert.ok(Object.hasOwn(def.inputs, ref.input))
   }
   for (const volume of def.backups.volumes) assert.ok(Object.hasOwn(compose.volumes, volume))
+  assert.equal(def.inputs.closed.default, true)
+  assert.equal(def.inputs.confirm.default, false)
+  assert.equal(def.inputs.smtpPass.type, 'secret')
+  assert.deepEqual(def.inputs.smtpPass.when, { input: 'mail', equals: true })
+  assert.equal(def.services.auth.environment.GOTRUE_SMTP_PASS.input, 'smtpPass')
+  assert.equal(def.services.rest.environment.PGRST_DB_MAX_ROWS.input, 'rows')
+  assert.equal(def.services.studio.environment.PGRST_DB_MAX_ROWS.input, 'rows')
+  assert.equal(def.services.storage.environment.FILE_SIZE_LIMIT.input, 'bytes')
   if (id === 'routed') assert.equal(def.routing.gateway.service, 'api-gw')
   if (id === 'external-postgres') {
     assert.equal(def.services.db.environment.EXTERNAL_HOST.input, 'host')

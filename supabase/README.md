@@ -19,7 +19,19 @@ The external target must be a dedicated Supabase-initialized cluster with the po
 
 ## Customize and maintain
 
-The profile is a starting point. User registration is disabled. To enable it, configure SMTP and redirect settings on auth and override GOTRUE_DISABLE_SIGNUP in the saved profile. Adjust routing and port overrides per target. For external Postgres plus routing, use the external profile with the HTTPS gateway origin and configure the same proxy manually. Preserve the original credentials when restarting. New answers do not rotate stored database credentials.
+For a browser app on the same computer, pass the gateway origin and anon key to the Supabase client. Never put the service role key or database password in frontend code. Apply row-level security policies before storing user data. The default Auth site is http://localhost:3000. Match it to the frontend and add explicit callback URLs as needed.
+
+A separate app container cannot reach the gateway through its own loopback. A backend on the same Compose network can use http://api-gw:8000 internally. Browser code still needs the browser-facing origin. For a phone or LAN client, use a reachable private HTTPS hostname and proxy. The default ports are inaccessible from other machines directly.
+
+| Setup option | Default and effect |
+| --- | --- |
+| Disable new registrations | True. For disposable local testing, set false and enable automatic confirmation. Automatic confirmation bypasses email ownership verification. |
+| Outgoing email | Off. For shared apps, configure SMTP host, port, sender and credentials and leave automatic confirmation off. Test confirmation and recovery links. |
+| Maximum API rows | 1,000 per response, shared by Studio and PostgREST. Paginate larger queries. |
+| Maximum upload | 52,428,800 bytes (50 MiB). Proxy and bucket limits still apply. |
+| Studio project name | Supabase. Independent of Compose project and volume identity. |
+
+Adjust routing, ports and other environment variables in the saved profile. For external Postgres plus routing, use the external profile with the HTTPS gateway origin and configure the same proxy manually. Preserve the original credentials when restarting. New answers do not rotate stored database credentials.
 
 Back up Postgres consistently using database tools, along with Storage objects, snippets and keys. Test restores. Named volumes survive ordinary stops. Use a new project or a planned migration to change database targets. Never start two installations on the same data.
 
