@@ -341,3 +341,10 @@ entrypoints:
     service: api-gw
     port: 8000
     protocol: http
+provides:
+  backend:
+    contract: supabase/v1
+    service: api-gw
+    port: 8000
+    publicUrl: origin
+    clientKey: anon

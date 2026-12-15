@@ -70,3 +70,13 @@ test('first-run setup generates linked keys only for fresh databases', () => {
     if (id === 'routed') assert.equal(def.routing.gateway.originInput, 'origin')
   }
 })
+
+test('only generated-key profiles offer the anonymous gateway', () => {
+  for (const id of app.profiles) {
+    const def = read('.anchor/profiles/' + id + '.yaml')
+    if (id === 'external-postgres') assert.equal(def.provides, undefined)
+    else assert.deepEqual(def.provides, {
+      backend: { contract: 'supabase/v1', service: 'api-gw', port: 8000, publicUrl: 'origin', clientKey: 'anon' }
+    })
+  }
+})

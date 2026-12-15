@@ -3,7 +3,7 @@ kind: Application
 id: supabase
 name: Supabase
 description: Community self-hosted Supabase with Studio, Auth, REST, Realtime, Storage, Functions and Supavisor.
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 homepage: https://supabase.com/docs/guides/self-hosting/docker
 compose: compose.yaml

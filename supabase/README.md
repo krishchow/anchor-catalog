@@ -40,3 +40,11 @@ Back up Postgres consistently using database tools, along with Storage objects, 
 See the [self-hosting guide](https://supabase.com/docs/guides/self-hosting/docker) and [upstream license](LICENSE). The upstream SQL, Envoy templates, Realtime startup script, pooler configuration and main Edge worker are vendored at the revision above. The Envoy entrypoint adds configuration checks. The Compose adaptation uses versioned image tags, local Dockerfiles and named volumes instead of host mounts. The included hello function uses the main worker's JWT verification. To customize functions, edit a separate checkout and rebuild. Images and runtime imports have their own licenses and can change independently.
 
 From the catalog root run `node --test supabase/package.test.mjs`. After deployment check Studio authentication, the REST schema with service credentials, Storage, a Realtime heartbeat, the hello function with a valid bearer JWT and both SQL pooler ports. For external mode verify a test write in the independent database.
+
+## Connect another Anchor project
+
+Version 0.3.0 requires an Anchor build with Connections. Use 0.2.0 for the earlier generated-key setup. Start the local or routed profile first. In the other project's setup, choose the same Docker target, select this installation for a `supabase/v1` connection, and approve use of the anonymous client key. Use `auth: apikey` and `check: /auth/v1/settings`. The gateway restricts the REST root to administrators.
+
+Only the gateway joins the dedicated link network on this side. Every authorized consumer on that link can contact its peers. The container URL uses Docker DNS, while the browser URL uses the gateway origin you entered. For a remote loopback origin use the SSH tunnel above. The service-role key stays in Supabase. Set row-level security for client access. The external database profile keeps its manually supplied credentials private.
+
+If you edit the provider, deploy it again and reselect it in the consumer setup. Disconnect or stop consumers before removing the provider. Existing containers retain their environment until recreated.
