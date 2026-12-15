@@ -28,6 +28,114 @@
       "type": "string",
       "const": "Profile"
     },
+    "connections": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]{0,62}\\/v[1-9][0-9]{0,4}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "check": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^\\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*\\/?)?$"
+          },
+          "auth": {
+            "default": "none",
+            "type": "string",
+            "enum": [
+              "none",
+              "bearer",
+              "apikey",
+              "x-api-key",
+              "optional-bearer"
+            ]
+          },
+          "bindings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "url",
+                  "publicUrl",
+                  "apiKey"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "contract",
+          "check",
+          "bindings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provides": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]{0,62}\\/v[1-9][0-9]{0,4}$"
+          },
+          "service": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "publicUrl": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+          },
+          "clientKey": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "contract",
+          "service",
+          "port"
+        ],
+        "additionalProperties": false
+      }
+    },
     "inputs": {
       "default": {},
       "type": "object",

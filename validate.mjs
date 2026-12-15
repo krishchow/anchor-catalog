@@ -188,6 +188,37 @@ async function inspect(app, release, read) {
         'Secret defaults are forbidden'
       )
     }
+    const destinations = new Set()
+    for (const dep of Object.values(def.connections ?? {})) {
+      check(Object.keys(dep.bindings).length, 'Missing consumer')
+      for (const [service, vars] of Object.entries(dep.bindings)) {
+        check(
+          Object.hasOwn(file.services, service) && Object.keys(vars).length,
+          'Unknown or empty consumer'
+        )
+        for (const [name, output] of Object.entries(vars)) {
+          const key = service + '/' + name
+          check(
+            !destinations.has(key) && !def.services?.[service]?.environment?.[name],
+            'Connection conflict'
+          )
+          destinations.add(key)
+          if (output === 'apiKey') check(dep.auth && dep.auth !== 'none', 'Missing authentication')
+        }
+      }
+    }
+    for (const spec of Object.values(def.provides ?? {})) {
+      check(Object.hasOwn(file.services, spec.service), 'Unknown provider service')
+      const origin = def.inputs?.[spec.publicUrl]
+      if (spec.publicUrl) check(origin?.type === 'url' && !origin.when, 'Invalid public URL input')
+      if (spec.clientKey) {
+        const field = def.inputs?.[spec.clientKey]
+        check(
+          !field?.when && field?.generate?.kind === 'supabase' && field.generate.role === 'anon',
+          'Invalid client key'
+        )
+      }
+    }
     for (const route of Object.values(def.routing ?? {})) {
       check(Object.hasOwn(file.services, route.service), 'Unknown route service')
       if (route.originInput) {

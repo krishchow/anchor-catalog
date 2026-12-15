@@ -140,3 +140,17 @@ routing:
   await assert.rejects(review(definition.replace('originInput: origin', 'originInput: jwt')))
   await assert.rejects(review(definition.replace('service: web', 'service: missing')))
 })
+test('review named connection recipients and reject arbitrary private outputs', async () => {
+  const spec =
+    profile +
+    `connections:
+  app: {contract: http/v1, check: /health, bindings: {web: {API: url}}}
+`
+  const review = (yaml) =>
+    validate(index(), index(app), read({ '.anchor/profiles/default.yaml': yaml }))
+  await review(spec)
+  await assert.rejects(review(spec.replace('web:', 'missing:')))
+  await assert.rejects(
+    review(spec + 'provides: {api: {contract: http/v1, service: web, port: 80, clientKey: secret}}')
+  )
+})
