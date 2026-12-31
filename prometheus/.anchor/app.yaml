@@ -1,0 +1,11 @@
+apiVersion: anchor.dev/v1
+kind: Application
+id: prometheus
+name: Prometheus
+description: Collect metrics from Prometheus and your own HTTP endpoints, then explore them with PromQL.
+version: 0.1.0
+license: Apache-2.0
+homepage: https://prometheus.io/
+compose: compose.yaml
+profiles: [local]
+defaultProfile: local

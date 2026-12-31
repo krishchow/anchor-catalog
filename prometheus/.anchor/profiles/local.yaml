@@ -1,0 +1,47 @@
+apiVersion: anchor.dev/v1
+kind: Profile
+id: local
+name: Local Prometheus
+description: Scrape Prometheus every 15 seconds and optionally monitor other services. The web UI and API share a loopback port.
+compose: compose.yaml
+inputs:
+  port:
+    type: port
+    label: Web UI and API port
+    required: true
+    default: 9090
+  targets:
+    type: string
+    label: Additional scrape targets
+    description: Comma-separated host:port pairs reachable from Docker, such as nas.lan:9100,app.lan:8080. Each must serve HTTP /metrics.
+  retentionDays:
+    type: integer
+    label: Keep metrics for this many days
+    required: true
+    default: 15
+    min: 1
+    max: 365
+services:
+  prometheus:
+    environment:
+      SCRAPE_TARGETS: { input: targets }
+      RETENTION_DAYS: { input: retentionDays }
+    ports:
+      - target: 9090
+        published: { input: port }
+storage:
+  metrics:
+    required: true
+backups:
+  recommended: true
+  volumes: [metrics]
+entrypoints:
+  - name: Prometheus
+    service: prometheus
+    port: 9090
+    protocol: http
+provides:
+  metrics:
+    contract: prometheus/v1
+    service: prometheus
+    port: 9090

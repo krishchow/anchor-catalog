@@ -1,0 +1,19 @@
+services:
+  prometheus:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      SCRAPE_TARGETS: ""
+      RETENTION_DAYS: "15"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - metrics:/prometheus
+    healthcheck:
+      test: ["CMD", "/bin/promtool", "check", "ready", "--url=http://127.0.0.1:9090"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+volumes:
+  metrics:
