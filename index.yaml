@@ -48,3 +48,15 @@ applications:
         manifestDigest: 41f03560c848484a2a87e25a8319c34b8b92e97b559b4c637289a158c099a41b
         path: prometheus
         defaultProfile: local
+  - id: "@krishchow/forgejo"
+    name: Forgejo
+    description: Host your own npm and PyPI packages, OCI container images and Git repositories. One container with SQLite and local storage. Create the administrator in the loopback installer. No upstream dependency cache.
+    repository: https://github.com/krishchow/anchor-catalog
+    license: GPL-3.0-or-later
+    categories: [Development, Registries]
+    releases:
+      - version: 0.1.0
+        commit: 1888f48064e0af143c5dc91b42c1a6c744ccb963
+        manifestDigest: 51daa2508e03069fff080e8df9ac4d4d51d9f7fd0e1fb069570a89aa5c4a05d5
+        path: forgejo
+        defaultProfile: local
