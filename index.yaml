@@ -36,6 +36,18 @@ applications:
         manifestDigest: 885bbbf7a5cb5a61d123467341a299a14e4a4bc6062fbd3155b52eb65a191b50
         path: supabase
         defaultProfile: local
+  - id: "@krishchow/silo"
+    name: Silo
+    description: Self-hosted S3-compatible object storage with a web console, generated credentials and persistent local storage. Keep both ports on loopback or route the S3 API over HTTPS.
+    repository: https://github.com/krishchow/anchor-catalog
+    license: AGPL-3.0-or-later
+    categories: [Storage, Development]
+    releases:
+      - version: 0.1.0
+        commit: d9d2d63a5b125fb892d86e72b7165c1fa2b58f1a
+        manifestDigest: 0620d6853a2087395dd638f8acd3ea67efc6474e21615a45caabfe2bb143a2ad
+        path: silo
+        defaultProfile: local
   - id: "@krishchow/prometheus"
     name: Prometheus
     description: Self-hosted metrics and monitoring with PromQL, persistent storage and a loopback web UI. Collect Prometheus metrics immediately and add HTTP scrape targets during setup.
