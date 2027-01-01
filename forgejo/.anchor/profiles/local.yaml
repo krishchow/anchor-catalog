@@ -1,0 +1,36 @@
+apiVersion: anchor.dev/v1
+kind: Profile
+id: local
+name: Local package registry
+description: Finish the SQLite installer on loopback and create an administrator before connecting a proxy. Public sign-ups are disabled.
+compose: compose.yaml
+inputs:
+  port:
+    type: port
+    label: Web and registry port on the Docker host
+    default: 3000
+    required: true
+  origin:
+    type: url
+    label: Forgejo base URL
+    description: Match the loopback port above. After installation, use your HTTPS proxy URL if you have one.
+    default: http://127.0.0.1:3000/
+    required: true
+services:
+  registry:
+    environment:
+      FORGEJO__server__ROOT_URL: { input: origin }
+    ports:
+      - target: 3000
+        published: { input: port }
+storage:
+  registry-data:
+    required: true
+backups:
+  recommended: true
+  volumes: [registry-data]
+entrypoints:
+  - name: Forgejo
+    service: registry
+    port: 3000
+    protocol: http

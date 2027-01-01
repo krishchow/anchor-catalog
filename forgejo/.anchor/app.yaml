@@ -1,0 +1,11 @@
+apiVersion: anchor.dev/v1
+kind: Application
+id: forgejo
+name: Forgejo
+description: Host npm packages, Python distributions, OCI images and Git repositories in one container with SQLite and local storage.
+version: 0.1.0
+license: GPL-3.0-or-later
+homepage: https://forgejo.org/
+compose: compose.yaml
+profiles: [local]
+defaultProfile: local
