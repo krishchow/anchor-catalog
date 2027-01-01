@@ -1,0 +1,33 @@
+services:
+  silo:
+    image: docker.io/pgsty/silo:RELEASE.2026-12-26T00-00-00Z@sha256:4689ceceda2aa0fd266c3c25036442a5c3af47abff78598a29c6df567c0942b8
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ""
+      MINIO_ROOT_PASSWORD: ""
+      MINIO_BROWSER_REDIRECT: "off"
+    # Empty credentials would start Silo with a well-known administrator login.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        case "`printenv MINIO_ROOT_USER`" in
+          ""|minioadmin) echo "Set a unique Silo root user in Anchor setup" >&2; exit 1 ;;
+        esac
+        case "`printenv MINIO_ROOT_PASSWORD`" in
+          ""|minioadmin) echo "Set a unique Silo root password in Anchor setup" >&2; exit 1 ;;
+        esac
+        exec silo server /data --console-address :9001
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - objects:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+volumes:
+  objects:

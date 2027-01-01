@@ -1,0 +1,58 @@
+apiVersion: anchor.dev/v1
+kind: Profile
+id: routed
+name: S3 API with HTTPS proxy
+description: Configure an HTTPS hostname for the S3 API. The admin console stays on host loopback.
+compose: compose.yaml
+inputs:
+  rootUser:
+    type: secret
+    label: Root user (access key)
+    description: Use a unique name of at least three characters. Save both credentials for console login.
+    generate: { kind: random, bytes: 12, encoding: base64url }
+  rootPassword:
+    type: secret
+    label: Root password (secret key)
+    description: Use a long random password. Give applications separate keys limited to their buckets.
+    generate: { kind: random, bytes: 24, encoding: base64url }
+  apiPort:
+    type: port
+    label: S3 API loopback port
+    required: true
+    default: 9000
+  consolePort:
+    type: port
+    label: Console loopback port
+    required: true
+    default: 9001
+services:
+  silo:
+    environment:
+      MINIO_ROOT_USER: { input: rootUser }
+      MINIO_ROOT_PASSWORD: { input: rootPassword }
+    ports:
+      - target: 9000
+        published: { input: apiPort }
+      - target: 9001
+        published: { input: consolePort }
+storage:
+  objects:
+    required: true
+backups:
+  recommended: true
+  volumes: [objects]
+routing:
+  api:
+    service: silo
+    port: 9000
+    protocols: [https]
+entrypoints:
+  - name: Silo console
+    service: silo
+    port: 9001
+    protocol: http
+provides:
+  storage:
+    contract: s3/v1
+    service: silo
+    port: 9000

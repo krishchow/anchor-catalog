@@ -1,0 +1,11 @@
+apiVersion: anchor.dev/v1
+kind: Application
+id: silo
+name: Silo
+description: Self-hosted S3-compatible object storage with a browser console and persistent local data.
+version: 0.1.0
+license: AGPL-3.0-or-later
+homepage: https://silo.pgsty.com/
+compose: compose.yaml
+profiles: [local, routed]
+defaultProfile: local
